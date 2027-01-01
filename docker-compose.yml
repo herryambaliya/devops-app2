@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      - PORT=3000
+    # Published on 3001 so you can call the API directly while learning.
+    # (Remove this later: only the frontend needs to reach the backend.)
+    ports:
+      - "3001:3000"
+    restart: unless-stopped
+    networks:
+      - app-net
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    # Start nginx only after the backend's HEALTHCHECK passes
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-net
+
+networks:
+  app-net:
